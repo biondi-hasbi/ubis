@@ -2,47 +2,50 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    // Ubah jika nama tabel bukan 'users' atau berada di schema Postgres:
+    protected $table = 'users';        // contoh Postgres: 'ppu.users'
+
+    protected $primaryKey = 'id';
+    public $incrementing = true;
+    protected $keyType = 'int';
+
+    // Tabel Anda tidak punya created_at/updated_at
+    public $timestamps = false;
+
     protected $fillable = [
-        'name',
+        'nama',
+        'nip',
         'email',
+        'jabatan',
         'password',
+        'last_login',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
-        'remember_token',
+    ];
+
+    protected $casts = [
+        'last_login' => 'datetime',
+        'password'   => 'hashed', // otomatis di-hash saat diset
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Helper: cari user berdasarkan NIP atau Email (opsional untuk proses login).
      */
-    protected function casts(): array
+    public static function findForLogin(string $login): ?self
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        $q = static::query();
+        if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            return $q->whereRaw('LOWER(email)=?', [strtolower($login)])->first();
+        }
+        return $q->where('nip', $login)->first();
     }
 }

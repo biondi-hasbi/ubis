@@ -90,6 +90,18 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script>
+/* ====== ROUTES: gunakan URL relatif supaya aman di ngrok/https ====== */
+const ROUTES = {
+  getVarietas: "{{ route('getVarietas.byKomoditas', [], false) }}",
+  saran: "{{ route('perbandingan.saran', [], false) }}",
+  tabel: "{{ route('perbandingan.tabel', [], false) }}",
+};
+
+/* ====== CSRF untuk semua AJAX (aman untuk POST) ====== */
+$.ajaxSetup({
+  headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' }
+});
+
 let varietasPembanding = [];
 let saranPembandingData = [];
 
@@ -98,7 +110,7 @@ function updateButtonState() {
     $('#btnTambahPembanding').prop('disabled', !$('#selectVarietasUtama').val());
 }
 
-// --- Init Select2 (Komoditas + Pembanding Manual)
+/* --- Init Select2 (Komoditas + Pembanding Manual) --- */
 $(function(){
     $('.select2-komoditas').select2({
         placeholder: "Ketik komoditas, misal: Kentang",
@@ -115,7 +127,7 @@ $(function(){
     });
 });
 
-// --- Load Varietas ketika pilih Komoditas
+/* --- Load Varietas ketika pilih Komoditas --- */
 $('#selectKomoditas').change(function() {
     let idk = $(this).val();
     $('#selectVarietasUtama').prop('disabled', false).html('<option value="">Pilih Varietas Utama</option>');
@@ -126,7 +138,7 @@ $('#selectKomoditas').change(function() {
     updateButtonState();
     if (!idk) return;
 
-    $.getJSON('{{ route('getVarietas.byKomoditas') }}', { id_komoditas: idk }, function(data) {
+    $.getJSON(ROUTES.getVarietas, { id_komoditas: idk }, function(data) {
         for (let v of data) {
             const label = v.label || `${v.nama_varietas} - ${(v.status_varietas||'-')} - ${(v.tahun_uji_latest||'-')}`;
             $('#selectVarietasUtama').append(`<option value="${v.id_varietas}">${label}</option>`);
@@ -134,7 +146,7 @@ $('#selectKomoditas').change(function() {
     });
 });
 
-// --- Setelah pilih varietas utama, kunci dropdown, tampilkan tombol Ganti
+/* --- Setelah pilih varietas utama, kunci dropdown, tampilkan tombol Ganti --- */
 $('#selectVarietasUtama').change(function() {
     let idk = $('#selectKomoditas').val();
     let idv = $(this).val();
@@ -150,10 +162,9 @@ $('#selectVarietasUtama').change(function() {
     $('#selectVarietasUtama').prop('disabled', true);
     $('#btnGantiUtama').show();
 
-    $.post('{{ route('perbandingan.saran') }}', {
+    $.post(ROUTES.saran, {
         id_komoditas: idk,
-        id_varietas: idv,
-        _token: '{{ csrf_token() }}'
+        id_varietas: idv
     }, function(res) {
         let html = '';
         saranPembandingData = Array.isArray(res.saran) ? res.saran : [];
@@ -184,7 +195,7 @@ $('#selectVarietasUtama').change(function() {
                 const tahun  = (item.tahun_uji_latest ?? item.tahun_uji ?? '-');
                 const status = (item.status_varietas ?? '-');
                 const label  = item.label || `${item.nama_varietas} - ${status} - ${tahun}`;
-                const safeLabel = label.replace(/'/g, "\\'");
+                const safeLabel = String(label).replace(/'/g, "\\'");
                 html += `
                     <div class="d-flex align-items-center mb-2">
                         <span class="me-2">
@@ -204,7 +215,7 @@ $('#selectVarietasUtama').change(function() {
     }, 'json');
 });
 
-// --- Tombol Ganti Varietas Utama
+/* --- Tombol Ganti Varietas Utama --- */
 $('#btnGantiUtama').click(function(){
     $('#selectVarietasUtama').prop('disabled', false).val('');
     $('#btnGantiUtama').hide();
@@ -215,7 +226,7 @@ $('#btnGantiUtama').click(function(){
     updateButtonState();
 });
 
-// --- Fungsi masukkan usulan ke list pembanding (pakai LABEL)
+/* --- Fungsi masukkan usulan ke list pembanding (pakai LABEL) --- */
 function masukkanPembanding(id, label) {
     if (varietasPembanding.find(v => String(v.id) === String(id))) return;
     varietasPembanding.push({id, label});
@@ -223,12 +234,12 @@ function masukkanPembanding(id, label) {
     updateButtonState();
 }
 
-// --- Tambah pembanding manual
+/* --- Tambah pembanding manual --- */
 $('#btnTambahPembanding').click(function(){
     let idk = $('#selectKomoditas').val();
     if (!idk) return;
     $('#pilihPembandingManual').html('<option value="">Pilih Varietas</option>');
-    $.getJSON('{{ route('getVarietas.byKomoditas') }}', { id_komoditas: idk }, function(data){
+    $.getJSON(ROUTES.getVarietas, { id_komoditas: idk }, function(data){
         for (let v of data) {
             if ($('#selectVarietasUtama').val() == v.id_varietas) continue;
             if (varietasPembanding.find(x => String(x.id) === String(v.id_varietas))) continue;
@@ -252,7 +263,7 @@ $('#btnTambahManual').click(function(){
     }
 });
 
-// --- Render List Pembanding (pakai LABEL)
+/* --- Render List Pembanding --- */
 function renderListPembanding() {
     $('#listPembanding').html('');
     for (let i=0; i<varietasPembanding.length; i++) {
@@ -272,7 +283,7 @@ function hapusPembanding(id) {
     updateButtonState();
 }
 
-// --- Submit Bandingkan
+/* --- Submit Bandingkan --- */
 $('#formPerbandingan').submit(function(e){
     e.preventDefault();
     if (!$('#selectKomoditas').val() || !$('#selectVarietasUtama').val() || varietasPembanding.length == 0) {
@@ -281,11 +292,10 @@ $('#formPerbandingan').submit(function(e){
     }
     let id_varietas = [$('#selectVarietasUtama').val(), ...varietasPembanding.map(v=>v.id)];
     $('#hasilTabelPerbandingan').html('<div class="text-center py-4"><div class="spinner-border"></div> Membandingkan...</div>');
-    $.post('{{ route('perbandingan.tabel') }}', {
+    $.post(ROUTES.tabel, {
         id_komoditas: $('#selectKomoditas').val(),
         id_varietas: id_varietas,
-        varietas_utama: $('#selectVarietasUtama').val(),
-        _token: '{{ csrf_token() }}'
+        varietas_utama: $('#selectVarietasUtama').val()
     }, function(res){
         $('#hasilTabelPerbandingan').html(res);
     });
@@ -293,4 +303,5 @@ $('#formPerbandingan').submit(function(e){
 
 updateButtonState();
 </script>
+
 @endsection

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Masuk | UBIS</title>
-  <!-- Bootstrap 5 CDN (opsional, bisa pakai Tailwind kalau proyekmu sudah siap) -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body{min-height:100vh;background:linear-gradient(180deg,#f6fff6,#eef7ff);}
@@ -28,23 +27,24 @@
         <div class="alert alert-success" role="alert">{{ session('status') }}</div>
       @endif
 
-      <form method="POST" action="{{ route('login.perform') }}" novalidate>
+      {{-- GANTI ke login.attempt, dan field "login" utk NIP/Email --}}
+      <form method="POST" action="{{ route('login.attempt') }}" novalidate>
         @csrf
 
         <div class="mb-3">
-          <label for="identifier" class="form-label">Email atau Username</label>
+          <label for="login" class="form-label">NIP atau Email</label>
           <input
-            id="identifier"
-            name="identifier"
+            id="login"
+            name="login"
             type="text"
-            class="form-control @error('identifier') is-invalid @enderror"
-            placeholder="mis. budi@contoh.go.id atau budipvt"
-            value="{{ old('identifier') }}"
+            class="form-control @error('login') is-invalid @enderror"
+            placeholder="mis. 1978xxxxxx atau budi@contoh.go.id"
+            value="{{ old('login') }}"
             required
             autocomplete="username"
             autofocus
           >
-          @error('identifier')
+          @error('login')
             <div class="invalid-feedback">{{ $message }}</div>
           @enderror
         </div>
@@ -74,7 +74,6 @@
             <input class="form-check-input" type="checkbox" value="1" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }}>
             <label class="form-check-label" for="remember">Ingat saya</label>
           </div>
-          {{-- Tempatkan tautan "Lupa sandi" jika ada fitur reset --}}
           {{-- <a href="{{ route('password.request') }}" class="small">Lupa sandi?</a> --}}
         </div>
 

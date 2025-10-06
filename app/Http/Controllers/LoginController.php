@@ -1,52 +1,70 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
+    /**
+     * Tampilkan form login.
+     */
     public function showLoginForm()
     {
+        if (Auth::check()) {
+            return redirect()->intended('/');
+        }
         return view('auth.login');
     }
 
-    public function authenticate(Request $request)
+    /**
+     * Proses login (NIP atau Email).
+     */
+    public function login(Request $request)
     {
-        // Jika kamu tidak pakai NIP/username, ganti 'identifier' menjadi 'email' dan hapus deteksi di bawah
-        $validated = $request->validate([
-            'identifier' => ['required','string','max:255'], // email atau username/NIP
-            'password'   => ['required','string','min:6','max:128'],
+        $data = $request->validate([
+            'login'    => ['required', 'string'], // NIP atau Email
+            'password' => ['required', 'string'],
+        ], [
+            'login.required' => 'Harus diisi (NIP atau Email).',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
-        $remember = (bool) $request->boolean('remember');
+        $login = trim($data['login']);
 
-        // Deteksi login pakai email atau username/NIP
-        $field = filter_var($validated['identifier'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        // Jika kamu pakai 'nip' sebagai kolom, ganti $field = 'nip';
+        // Helper dari model: cari by email (case-insensitive) atau NIP
+        $user = User::findForLogin($login);
 
-        $credentials = [
-            $field    => $validated['identifier'],
-            'password'=> $validated['password'],
-        ];
-
-        if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate(); // mencegah session fixation
-            return redirect()->intended(route('dashboard'));
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'login' => 'NIP/Email atau password salah.',
+            ]);
         }
 
-        return back()->withErrors([
-            'identifier' => 'Kredensial tidak sesuai.',
-        ])->onlyInput('identifier');
+        // Login tanpa remember (karena kolom remember_token tidak ada)
+        Auth::login($user, false);
+        $request->session()->regenerate();
+
+        // Update last_login
+        $user->last_login = now();
+        $user->save();
+
+        return redirect()->intended('/');
     }
 
+    /**
+     * Logout.
+     */
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('login')->with('status', 'Anda telah keluar.');
+
+        return redirect('/login')->with('status', 'Berhasil logout.');
     }
 }

@@ -159,15 +159,20 @@
               </div>
             </td>
 
-            {{-- PREVIEW --}}
-            <td class="text-center">
-              <img id="preview{{$c->id_karakteristik}}"
-                   src="{{ $old['foto_url'] ?? '' }}"
-                   alt="Preview"
-                   class="img-preview"
-                   style="{{ isset($old['foto_url']) ? '' : 'display:none;' }}"
-                   data-karakteristik="{{ $c->nama_karakteristik }}">
-            </td>
+          {{-- PREVIEW --}}
+          @php
+            $fotoPath = $old['foto_path'] ?? null; // contoh nilai di DB: "foto/ACwiN....png"
+            $fotoUrl  = $fotoPath ? asset('storage/'.$fotoPath) : '';
+          @endphp
+          <td class="text-center">
+            <img id="preview{{$c->id_karakteristik}}"
+                src="{{ $fotoUrl }}"
+                alt="Preview"
+                class="img-preview"
+                style="{{ $fotoPath ? '' : 'display:none;' }}"
+                data-karakteristik="{{ $c->nama_karakteristik }}">
+          </td>
+
           </tr>
         @endforeach
       @endforeach

@@ -8,7 +8,6 @@
     top: 0;
     padding: 1.25rem;
     border-right: 1px solid rgba(0,0,0,.05);
-    /* Latar gradien + pola daun tipis (SVG data URI) */
     --plant-bg-1: #eaf7f0;
     --plant-bg-2: #dff3e8;
     --plant-accent: #22a06b;   /* hijau utama */
@@ -21,63 +20,35 @@
     background-color: var(--plant-bg-1);
     background-size: auto, auto, 220px 220px;
   }
-  .plant-brand {
-    display: flex; align-items: center; gap: .6rem;
-    text-decoration: none;
-  }
+  .plant-brand { display:flex; align-items:center; gap:.6rem; text-decoration:none; }
   .plant-logo {
-    width: 36px; height: 36px; border-radius: 12px;
-    background: linear-gradient(135deg, #2bc48a, #1b945f);
-    box-shadow: 0 6px 14px rgba(27,148,95,.25);
-    display: grid; place-items: center; color: #fff; font-weight: 800;
+    width:36px; height:36px; border-radius:12px;
+    background:linear-gradient(135deg,#2bc48a,#1b945f);
+    box-shadow:0 6px 14px rgba(27,148,95,.25);
+    display:grid; place-items:center; color:#fff; font-weight:800;
   }
-  .plant-title {
-    font-size: 1.35rem; font-weight: 800; color: var(--plant-accent-2);
-    letter-spacing: .3px;
-  }
-  .plant-sub {
-    font-size: .77rem; color: #3e6d55; font-weight: 600; margin-top: -2px;
-  }
+  .plant-title { font-size:1.35rem; font-weight:800; color:var(--plant-accent-2); letter-spacing:.3px; }
+  .plant-sub { font-size:.77rem; color:#3e6d55; font-weight:600; margin-top:-2px; }
 
-  .plant-nav .nav-link {
-    border-radius: 12px;
-    color: #1d3a2e;
-    display: flex; align-items: center; gap: .6rem;
-    padding: .6rem .8rem;
-    transition: all .18s ease;
-    font-weight: 600;
+  .plant-nav .nav-link{
+    border-radius:12px; color:#1d3a2e; display:flex; align-items:center; gap:.6rem;
+    padding:.6rem .8rem; transition:all .18s ease; font-weight:600;
   }
-  .plant-nav .nav-link .icon {
-    width: 26px; height: 26px; border-radius: 9px;
-    display: grid; place-items: center;
-    background: rgba(34,160,107,.10);
+  .plant-nav .nav-link .icon{
+    width:26px; height:26px; border-radius:9px; display:grid; place-items:center;
+    background:rgba(34,160,107,.10);
   }
-  .plant-nav .nav-link:hover {
-    background: var(--plant-hover);
-    transform: translateX(2px);
-  }
+  .plant-nav .nav-link:hover{ background:var(--plant-hover); transform:translateX(2px); }
   .plant-nav .nav-link.active,
-  .plant-nav .nav-link[aria-current="page"] {
-    background: linear-gradient(135deg, rgba(34,160,107,.18), rgba(21,122,82,.14));
-    color: var(--plant-accent-2);
-    box-shadow: inset 0 0 0 1px rgba(34,160,107,.25);
+  .plant-nav .nav-link[aria-current="page"]{
+    background:linear-gradient(135deg,rgba(34,160,107,.18),rgba(21,122,82,.14));
+    color:var(--plant-accent-2);
+    box-shadow:inset 0 0 0 1px rgba(34,160,107,.25);
   }
-  .plant-divider {
-    border: 0; height: 1px; margin: 1rem 0;
-    background: linear-gradient(90deg, transparent, rgba(0,0,0,.08), transparent);
-  }
-  .plant-footer {
-    font-size: .8rem; color: #3e6d55;
-    display: flex; align-items: center; gap: .4rem;
-    background: rgba(34,160,107,.08);
-    padding: .6rem .75rem;
-    border-radius: 10px;
-  }
+  .plant-divider{ border:0; height:1px; margin:1rem 0; background:linear-gradient(90deg,transparent,rgba(0,0,0,.08),transparent); }
+  .plant-footer{ font-size:.8rem; color:#3e6d55; display:flex; align-items:center; gap:.4rem; background:rgba(34,160,107,.08); padding:.6rem .75rem; border-radius:10px; }
 
-  /* Kecilkan pada layar sempit */
-  @media (max-width: 991.98px) {
-    .sidebar-plant { width: 100%; min-height: auto; position: static; }
-  }
+  @media (max-width: 991.98px){ .sidebar-plant{ width:100%; min-height:auto; position:static; } }
 </style>
 
 <aside class="sidebar-plant">
@@ -95,9 +66,9 @@
   <!-- Navigation -->
   <ul class="nav flex-column plant-nav mb-auto">
     <li class="nav-item mb-1">
-      <a href="{{ url('/perbandingan-varietas') }}"
-         class="nav-link {{ request()->is('perbandingan-varietas*') ? 'active' : '' }}"
-         aria-current="{{ request()->is('perbandingan-varietas*') ? 'page' : '' }}">
+      <a href="{{ route('perbandingan.index') }}"
+         class="nav-link {{ request()->routeIs('perbandingan.*') ? 'active' : '' }}"
+         aria-current="{{ request()->routeIs('perbandingan.*') ? 'page' : '' }}">
         <span class="icon"><i class="bi bi-bar-chart"></i></span>
         <span>Perbandingan Varietas</span>
       </a>
@@ -105,8 +76,8 @@
 
     <li class="nav-item mb-1">
       <a href="{{ url('/input-transaksi') }}"
-         class="nav-link {{ request()->is('input-transaksi*') ? 'active' : '' }}"
-         aria-current="{{ request()->is('input-transaksi*') ? 'page' : '' }}">
+         class="nav-link {{ request()->routeIs('input_transaksi.*') || request()->is('input-transaksi*') ? 'active' : '' }}"
+         aria-current="{{ request()->routeIs('input_transaksi.*') || request()->is('input-transaksi*') ? 'page' : '' }}">
         <span class="icon"><i class="bi bi-pencil-square"></i></span>
         <span>Input Karakteristik Data</span>
       </a>
@@ -141,7 +112,7 @@
       </a>
     </li>
 
-    <li class="nav-item">
+    <li class="nav-item mb-1">
       <a class="nav-link {{ request()->routeIs('master.ekspresi.*') ? 'active' : '' }}"
          href="{{ route('master.ekspresi.index') }}"
          aria-current="{{ request()->routeIs('master.ekspresi.*') ? 'page' : '' }}">
@@ -149,6 +120,17 @@
         <span>Master Ekspresi</span>
       </a>
     </li>
+
+    {{-- === Data Pembayaran PVT (sesuai route: pvt.index) === --}}
+    <li class="nav-item mb-1">
+      <a class="nav-link {{ request()->routeIs('pvt.*') ? 'active' : '' }}"
+         href="{{ route('pvt.index') }}"
+         aria-current="{{ request()->routeIs('pvt.*') ? 'page' : '' }}">
+        <span class="icon"><i class="bi bi-receipt"></i></span>
+        <span>Data Pembayaran PVT</span>
+      </a>
+    </li>
+    {{-- === /Data Pembayaran PVT === --}}
   </ul>
 
   <hr class="plant-divider">
